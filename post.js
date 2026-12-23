@@ -1,10 +1,10 @@
-// Posts the next Intimyra carousel from social/queue/<YYYY-MM-DD>-<id>.json to Instagram and the Facebook Page
+// Posts the next Intimyra carousel or Reel from social/queue/<YYYY-MM-DD>-<id>.json to Instagram and the Facebook Page
 // through Meta's Graph API. Slides are the PNGs committed in social/media/<id>/slide-N.png (public raw URLs; the
-// repo is public). Based on parachar-social/ig.js (same duplicate checks).
+// repo is public); a Reel ("type": "reel") is social/media/<id>/reel.mp4 + cover.jpg. Based on parachar-social/ig.js (same duplicate checks).
 // Usage: META_TOKEN=... node post.js due            print the queue file that is due now, or "none"
 //        META_TOKEN=... node post.js post [file]     post that file (default: the one that is due)
 // Rules: at most one post per IST day; the oldest unposted file whose date is today or earlier goes first.
-// A file with "needs_owner" is skipped. Log: social/published/log.json (so nothing goes out twice).
+// A file with "needs_owner" is skipped and the next one goes out in its place. Log: social/published/log.json (so nothing goes out twice).
 // Secrets/vars (never in files): META_TOKEN (a Page access token for Intimyra), META_PAGE_ID, META_IG_ID.
 const fs = require('fs'), path = require('path');
 
@@ -44,6 +44,10 @@ async function alreadyLive(caption) {
   return m ? m.id : null;
 }
 
+async function igReel(video, cover, caption) {
+  return publish((await graph('POST', `/${IG}/media`, { media_type: 'REELS', video_url: video, cover_url: cover, caption, share_to_feed: 'true' })).id);
+}
+
 async function igCarousel(urls, caption) {
   const children = [];
   for (const u of urls) children.push((await graph('POST', `/${IG}/media`, { image_url: u, is_carousel_item: 'true' })).id);
@@ -65,6 +69,16 @@ async function pageToken() {
   return token;
 }
 
+async function fbReel(video, text) {
+  const pt = await pageToken();
+  const { video_id } = await graph('POST', `/${PAGE}/video_reels`, { upload_phase: 'start' }, pt);
+  const up = await fetch(`https://rupload.facebook.com/video-upload/v21.0/${video_id}`,
+    { method: 'POST', headers: { Authorization: `OAuth ${pt}`, file_url: video } });
+  if (!up.ok) throw new Error(`Facebook upload: ${up.status} ${(await up.text()).slice(0, 200)}`);
+  await graph('POST', `/${PAGE}/video_reels`, { upload_phase: 'finish', video_id, video_state: 'PUBLISHED', description: text }, pt);
+  return video_id;
+}
+
 async function fbPhotos(urls, text) {
   const pt = await pageToken();
   const media = [];
@@ -79,10 +93,13 @@ function due() {
   const log = readLog();
   if (Object.values(log).some(r => r.day === today && r.instagram)) return null; // one post per day
   if (!fs.existsSync(Q)) return null;
-  const files = fs.readdirSync(Q).filter(n => /^\d{4}-\d{2}-\d{2}-.+\.json$/.test(n) && n.slice(0, 10) <= today).sort();
+  const files = fs.readdirSync(Q).filter(n => /^\d{4}-\d{2}-\d{2}-.+\.json$/.test(n)).sort();
+  let held = false;
   for (const f of files) {
+    if (f.slice(0, 10) > today && !held) return null;
     const spec = JSON.parse(fs.readFileSync(path.join(Q, f), 'utf8'));
     if (!spec.needs_owner) return f;
+    held = true; // a post waiting for the owner must not leave the day empty: the next one takes its place
   }
   return null;
 }
@@ -96,9 +113,11 @@ function due() {
   const spec = JSON.parse(fs.readFileSync(path.join(Q, f), 'utf8'));
   if (spec.needs_owner) return console.log(`::warning::${f} needs the owner's input (${spec.needs_owner}); skipped.`);
   const dir = `social/media/${spec.id}`;
-  const n = fs.readdirSync(dir).filter(x => /^slide-\d+\.png$/.test(x)).length;
-  if (n < 2 || n > 10) throw new Error(`${dir}: a carousel needs 2-10 slides, found ${n}`);
-  const urls = Array.from({ length: n }, (_, i) => `https://raw.githubusercontent.com/${repo}/main/${dir}/slide-${i + 1}.png`);
+  const reel = spec.type === 'reel';
+  const n = reel ? 0 : fs.readdirSync(dir).filter(x => /^slide-\d+\.png$/.test(x)).length;
+  if (!reel && (n < 2 || n > 10)) throw new Error(`${dir}: a carousel needs 2-10 slides, found ${n}`);
+  const names = reel ? ['reel.mp4', 'cover.jpg'] : Array.from({ length: n }, (_, i) => `slide-${i + 1}.png`);
+  const urls = names.map(x => `https://raw.githubusercontent.com/${repo}/main/${dir}/${x}`);
   const caption = spec.caption.slice(0, 2200), fbText = (spec.fb_caption || spec.caption).slice(0, 5000);
 
   if (process.env.DRY_RUN === 'true') { // check token, accounts and that Meta can fetch every slide; post nothing
@@ -109,7 +128,7 @@ function due() {
     for (const u of urls) {
       const r = await fetch(u, { method: 'HEAD' });
       console.log(`${r.ok ? 'OK     ' : 'MISSING'} ${u}`);
-      if (!r.ok) throw new Error(`slide not reachable: ${u}`);
+      if (!r.ok) throw new Error(`file not reachable: ${u}`);
     }
     return console.log(`Dry run passed for ${f}; nothing was posted.`);
   }
@@ -120,7 +139,7 @@ function due() {
   if (!rec.instagram) {
     const live = await alreadyLive(caption);
     if (live) { rec.instagram = live; console.log('::warning::Already on Instagram (an earlier run published it); not posting again.'); }
-    else try { rec.instagram = await igCarousel(urls, caption); }
+    else try { rec.instagram = reel ? await igReel(...urls, caption) : await igCarousel(urls, caption); }
     catch (e) {
       await sleep(30e3);
       const id = await alreadyLive(caption).catch(() => null);
@@ -132,7 +151,7 @@ function due() {
     console.log(`Instagram posted: ${rec.permalink || rec.instagram}`);
   }
   if (!rec.facebook && process.env.FB_COPY !== 'off') {
-    try { rec.facebook = await fbPhotos(urls, fbText); console.log(`Facebook posted: ${rec.facebook}`); }
+    try { rec.facebook = reel ? await fbReel(urls[0], fbText) : await fbPhotos(urls, fbText); console.log(`Facebook posted: ${rec.facebook}`); }
     catch (e) { console.log(`::warning::Facebook post failed: ${e.message}`); }
   }
   fs.mkdirSync(PUB, { recursive: true });

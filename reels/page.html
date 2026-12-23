@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:B;font-weight:600;src:url(fonts/baloo-2-devanagari-600-normal.woff2);unicode-range:U+0900-097F,U+200C-200D,U+25CC}
+@font-face{font-family:B;font-weight:800;src:url(fonts/baloo-2-devanagari-800-normal.woff2);unicode-range:U+0900-097F,U+200C-200D,U+25CC}
+@font-face{font-family:B;font-weight:600;src:url(fonts/baloo-2-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+@font-face{font-family:B;font-weight:800;src:url(fonts/baloo-2-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+*{margin:0}body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:B}
+svg{position:absolute;left:0;top:0}text{font-family:B;font-weight:800}
+#cap{position:absolute;left:30px;right:30px;top:1385px;font-weight:800;font-size:84px;line-height:1.2;text-align:center;-webkit-text-stroke:18px #2A1230;paint-order:stroke fill;stroke-linejoin:round}
+#cap div{display:flex;justify-content:center;column-gap:24px;white-space:nowrap}#cap span{display:inline-block}
+</style><svg id=s width=1080 height=1920 viewBox="0 0 1080 1920"></svg><div id=cap></div><script src="lib.js"></script><script>const EP=new URLSearchParams(location.search).get('ep');document.write(`<script src="build/${EP}/times.js"><\/script><script src="scenes/${EP}.js"><\/script>`)</script>

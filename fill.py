@@ -5,6 +5,10 @@ https://intimyra.com/post-sitemap.xml.
 Usage: /usr/bin/python3 fill.py [days]   add posts until [days] (default 30) are waiting, then render the new ones
        /usr/bin/python3 fill.py check    test the live site + renderer on one EN and one HI article, save nothing
        /usr/bin/python3 fill.py refresh rebuild the waiting generated posts from their live articles (same dates)
+       /usr/bin/python3 fill.py reel <id> <article url> <YYYY-MM-DD> "<title>" ["words in a key point" ...]
+                                        queue social/media/<id>/reel.mp4 + cover.jpg on that day (later posts move one day);
+                                        it waits with "needs_owner" until the owner has watched it
+       /usr/bin/python3 fill.py mix [n]         order the queue as n Reels (default 2), then 1 carousel, and so on
        /usr/bin/python3 fill.py verify   compare every queued generated post with its live article
 
 No text is written by AI or by this script beyond fixed labels: every point is a "Key points" bullet of the article,
@@ -87,7 +91,8 @@ def article(url):
         "url": url, "slug": url.rstrip("/").split("/")[-1], "lang": "hi" if "/hi/" in url else "en",
         "title": text(h1[1]) if h1 else "",
         "points": [(text(x), [text(b) for b in re.findall(r"<(?:strong|b)>(.*?)</(?:strong|b)>", x, re.S)]) for x in li(points)],
-        "sources": names,
+        "sources": names, "page": text(re.sub(r"<(script|style)\b.*?</\1>", " ", p, flags=re.S)),
+        "lead": next((t for t in map(text, re.findall(r'<p class="wp-block-paragraph">(.*?)</p>', p, re.S)) if len(t) > 80), ""),
         "pair": [u for u in re.findall(r'<link rel="alternate" href="([^"]+)" hreflang="(?:en|hi)"', p) if u != url],
     }
 
@@ -150,14 +155,48 @@ def render(files):
     if any([j.wait() for j in jobs]): raise SystemExit("rendering failed")
 
 
+def reel(rid, url, day, title, *words):
+    a = article(url); hi = a["lang"] == "hi"
+    for x in ("reel.mp4", "cover.jpg"):
+        if not os.path.exists(f"social/media/{rid}/{x}"): raise SystemExit(f"social/media/{rid}/{x} is missing")
+    if any(s["id"] == rid for s in [*specs(Q).values(), *specs(PUB).values()]): raise SystemExit(f"{rid} is already queued or posted")
+    points = [next(p for p, _ in a["points"] if w in p) for w in words] or [t for t, _ in pick(a["points"]) or []][:2] or re.findall(r"[^।.?!]+[।.?!]", a["lead"])[:2]
+    base = spec_for({**a, "points": [(t.strip(), []) for t in (points * 3)[:3]]}, {a["slug"]: title}, rid)
+    ai = "🎬 कार्टून और आवाज़ें AI से बनी हैं।" if hi else "🎬 Cartoon and voices made with AI."
+    spec = {"id": rid, "type": "reel", "lang": a["lang"], "article": url, "needs_owner": "watch the video once with sound, then delete this line",
+            "caption": base["caption"].replace("\n\n#", f"\n{ai}\n\n#"),
+            "fb_caption": base["fb_caption"].replace(f"&utm_campaign={a['slug']}", f"&utm_campaign={a['slug']}&utm_content=reel") + "\n" + ai}
+    d, move = dt.date.fromisoformat(day), []
+    while (f := next((x for x in specs(Q) if x.startswith(str(d))), None)): move.append(f); d += dt.timedelta(days=1)
+    for f in reversed(move): os.rename(f"{Q}/{f}", f"{Q}/{dt.date.fromisoformat(f[:10]) + dt.timedelta(days=1)}{f[10:]}")
+    with open(f"{Q}/{day}-{rid}.json", "w", encoding="utf-8") as o: json.dump(spec, o, ensure_ascii=False, indent=2); o.write("\n")
+    print(f"{day}: {rid} queued, {len(move)} later posts moved one day")
+
+
+def mix(per=2):
+    """Reels first: `per` Reels, then one carousel, for as long as there are Reels. Keeps the first post where it is."""
+    d = specs(Q); names = sorted(d); first, rest = names[:1], names[1:]
+    R = [f for f in rest if d[f].get("type") == "reel"]; C = [f for f in rest if d[f].get("type") != "reel"]
+    order = first
+    while R or C:
+        order += R[:per]; R = R[per:]
+        n = 1 if R else len(C)
+        order += C[:n]; C = C[n:]
+    day = dt.date.fromisoformat(names[0][:10])
+    for f in names: os.rename(f"{Q}/{f}", f"{Q}/{f}.tmp")
+    for i, f in enumerate(order): os.rename(f"{Q}/{f}.tmp", f"{Q}/{day + dt.timedelta(days=i)}{f[10:]}")
+    print(f"{len(order)} posts in order, last on {day + dt.timedelta(days=len(order) - 1)}")
+
+
 def fill(days):
     covers, skip = load("social/covers.json", {}), load("social/skip.json", {})
     waiting, done = specs(Q), specs(PUB)
     today = dt.datetime.now(IST).date()
     used = {}  # article url -> last date
-    for f, s in [*done.items(), *waiting.items()]: used[s["article"]] = max(f[:10], used.get(s["article"], ""))
+    carousels = lambda d: [(f, s) for f, s in d.items() if s.get("type") != "reel"]
+    for f, s in carousels(done) + carousels(waiting): used[s["article"]] = max(f[:10], used.get(s["article"], ""))
     day = max([today, *(dt.date.fromisoformat(f[:10]) for f in waiting)])
-    last_lang = next((s.get("lang", "en") for _, s in sorted(waiting.items(), reverse=True)), "hi")
+    last_lang = next((s.get("lang", "en") for _, s in sorted(carousels(waiting), reverse=True)), "hi")
     slug = lambda u: u.rstrip("/").split("/")[-1]
     everything = [u for u in urls() if slug(u) not in skip]
     order = {s: i for i, s in enumerate(covers)}  # articles with a cover first, in that order; then sitemap order (newest first)
@@ -188,7 +227,7 @@ def fill(days):
 def refresh():
     covers, files = load("social/covers.json", {}), []
     for f, old in specs(Q).items():
-        if "lang" not in old: continue
+        if "lang" not in old or old["type"] == "reel": continue
         new = spec_for(article(old["article"]), covers, old["id"])
         if not new: raise SystemExit(f"{f}: the article has no usable Key points any more")
         if "needs_owner" in old: new["needs_owner"] = old["needs_owner"]
@@ -202,7 +241,12 @@ def verify():
     bad = 0
     for f, s in specs(Q).items():
         if "lang" not in s: continue  # the first five posts were written by hand
-        a = article(s["article"]); have = {t for t, _ in a["points"]}
+        a = article(s["article"])
+        if s["type"] == "reel":
+            wrong = [x[2:] for x in s["caption"].split("\n") if x.startswith("• ") and x[2:] not in a["page"]]
+            if wrong: bad += 1; print(f"::error::{f}: not in the article: {wrong}")
+            continue
+        have = {t for t, _ in a["points"]}
         wrong = [x["body"] for x in s["slides"][1:-1] if x["body"] not in have] + [n for n in s["slides"][-1]["sources"] if n not in a["sources"]]
         n = len(s["slides"]) - 2
         if wrong or not 3 <= n <= 5: bad += 1; print(f"::error::{f}: {n} points; not in the article: {wrong}")
@@ -227,4 +271,6 @@ if __name__ == "__main__":
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     a = sys.argv[1] if len(sys.argv) > 1 else "30"
     cmds = {"check": check, "verify": verify, "refresh": refresh}
-    cmds[a]() if a in cmds else fill(int(a))
+    if a == "mix": mix(int(sys.argv[2]) if len(sys.argv) > 2 else 2)
+    elif a == "reel": reel(*sys.argv[2:])
+    else: cmds[a]() if a in cmds else fill(int(a))
