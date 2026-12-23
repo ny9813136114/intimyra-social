@@ -8,7 +8,7 @@ Usage: /usr/bin/python3 fill.py [days]   add posts until [days] (default 30) are
        /usr/bin/python3 fill.py reel <id> <article url> <YYYY-MM-DD> "<title>" ["words in a key point" ...]
                                         queue social/media/<id>/reel.mp4 + cover.jpg on that day (later posts move one day);
                                         it waits with "needs_owner" until the owner has watched it
-       /usr/bin/python3 fill.py mix [n]         order the queue as n Reels (default 2), then 1 carousel, and so on
+       /usr/bin/python3 fill.py mix             Reels Sunday to Thursday, carousels Friday and Saturday
        /usr/bin/python3 fill.py verify   compare every queued generated post with its live article
 
 No text is written by AI or by this script beyond fixed labels: every point is a "Key points" bullet of the article,
@@ -43,6 +43,13 @@ TOPICS = [
     (r"period|cramp|spotting|breast", "Periods", "पीरियड", "#periods #periodhealth #menstrualhealth"),
     (r"", "Sexual health", "सेक्शुअल हेल्थ", "#sexualhealth #healthawareness"),
 ]
+
+
+# One question and one "save" line per caption, picked by slug so neighbours differ. No claims here, and nothing that
+# asks people to write private details or to tag friends (Meta shows such posts to fewer people).
+ASK = {"hi": ["💬 इनमें से कौन सी बात आपको पहले नहीं पता थी: पहली या दूसरी?", "💬 आपने इस बारे में सबसे अजीब बात क्या सुनी है? कमेंट में लिखिए।", "💬 अगली पोस्ट किस टॉपिक पर चाहिए? कमेंट में बताइए।"],
+       "en": ["💬 Which one was new to you: the first or the second?", "💬 What's the strangest thing you've heard about this? Tell us in the comments.", "💬 Which topic should we cover next? Tell us in the comments."]}
+SAVE = {"hi": "📌 Save कर लीजिए, ज़रूरत पड़ने पर काम आएगा।", "en": "📌 Save this so it's there when you need it."}
 
 
 def get(url):
@@ -126,9 +133,10 @@ def spec_for(a, covers, post_id):
     note = ("सिर्फ़ जानकारी के लिए, डॉक्टर की सलाह नहीं। चिंता हो तो डॉक्टर से बात करें।\nEducation only, not medical advice." if hi
             else "Education only, not medical advice. If you're worried, talk to a doctor.")
     link = f"{a['url']}?utm_source=facebook&utm_medium=social&utm_campaign={slug}"
-    ig = [intro, ("🔗 पूरी गाइड + फ़्री टूल: link in bio" if hi else "🔗 Full guide + free tools: link in bio") + f"\n🔍 Google: intimyra {topic}",
-          srcs, note, tags + (" #hindihealth #sehat" if hi else " #healtheducation #sexeducation")]
-    fb = [intro, ("पूरी गाइड: " if hi else "Full guide: ") + link, srcs, note]
+    ask = ASK[a["lang"]][sum(map(ord, slug)) % 3] + "\n" + SAVE[a["lang"]]
+    ig = [intro, ask, ("🔗 पूरी गाइड + फ़्री टूल: link in bio" if hi else "🔗 Full guide + free tools: link in bio") + f"\n🔍 Google: intimyra {topic}",
+          srcs, note, " ".join((tags + (" #hindihealth #healthtipsinhindi" if hi else " #healtheducation #sexeducation")).split()[:5])]  # Instagram allows 5 hashtags
+    fb = [intro, ("पूरी गाइड: " if hi else "Full guide: ") + link, ask.split("\n")[0], srcs, note, " ".join(tags.split()[:3])]
     spec = {"id": post_id, "type": "carousel", "lang": a["lang"], "article": a["url"],
             "caption": "\n\n".join(ig), "fb_caption": "\n\n".join(fb), "slides": slides}
     if len(spec["caption"]) > 2200: raise SystemExit(f"{slug}: caption too long")
@@ -173,16 +181,16 @@ def reel(rid, url, day, title, *words):
     print(f"{day}: {rid} queued, {len(move)} later posts moved one day")
 
 
-def mix(per=2):
-    """Reels first: `per` Reels, then one carousel, for as long as there are Reels. Keeps the first post where it is."""
-    d = specs(Q); names = sorted(d); first, rest = names[:1], names[1:]
-    R = [f for f in rest if d[f].get("type") == "reel"]; C = [f for f in rest if d[f].get("type") != "reel"]
-    order = first
+CAROUSEL_DAYS = (4, 5)  # Friday and Saturday: the weakest days in Buffer's 9.6 million post study. Reels get the other five.
+
+
+def mix():
+    """Reels from Sunday to Thursday, carousels on Friday and Saturday; when the Reels run out, a carousel every day."""
+    d = specs(Q); names = sorted(d); day = dt.date.fromisoformat(names[0][:10]); order = []
+    R = [f for f in names if d[f].get("type") == "reel"]; C = [f for f in names if d[f].get("type") != "reel"]
     while R or C:
-        order += R[:per]; R = R[per:]
-        n = 1 if R else len(C)
-        order += C[:n]; C = C[n:]
-    day = dt.date.fromisoformat(names[0][:10])
+        reels = R if not C or (R and (day + dt.timedelta(days=len(order))).weekday() not in CAROUSEL_DAYS) else C
+        order.append(reels.pop(0))
     for f in names: os.rename(f"{Q}/{f}", f"{Q}/{f}.tmp")
     for i, f in enumerate(order): os.rename(f"{Q}/{f}.tmp", f"{Q}/{day + dt.timedelta(days=i)}{f[10:]}")
     print(f"{len(order)} posts in order, last on {day + dt.timedelta(days=len(order) - 1)}")
@@ -271,6 +279,6 @@ if __name__ == "__main__":
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     a = sys.argv[1] if len(sys.argv) > 1 else "30"
     cmds = {"check": check, "verify": verify, "refresh": refresh}
-    if a == "mix": mix(int(sys.argv[2]) if len(sys.argv) > 2 else 2)
+    if a == "mix": mix()
     elif a == "reel": reel(*sys.argv[2:])
     else: cmds[a]() if a in cmds else fill(int(a))

@@ -5,7 +5,7 @@ Intimyra ke Instagram (@intimyra) aur Facebook Page par roz 1 post (Reels zyada,
 ## Kaise chalta hai
 1. Har post ek JSON hai: `social/queue/<YYYY-MM-DD>-<id>.json` (caption, fb_caption, slides).
 2. `/usr/bin/python3 render.py social/queue/<file>.json` (English + Hindi; fonts `fonts/` mein hain) slides banata hai: `social/media/<id>/slide-N.png` (1080x1350). PNGs commit hote hain (repo public hai, Meta raw URLs se image leta hai).
-3. Workflow **Intimyra post** roz 18:30-22:30 IST ke beech sabse purani due file post karta hai (din mein max 1), phir use `social/published/` mein move karta hai aur `social/published/log.json` mein likhta hai.
+3. Workflow **Intimyra post** roz **19:30 IST** par (Shanivar 20:30; GitHub late ho to 22:30 tak) sabse purani due file post karta hai (din mein max 1), phir use `social/published/` mein move karta hai aur `social/published/log.json` mein likhta hai.
 
 ## Queue apne aap bharti hai
 - Workflow **Intimyra queue** har Monday subah queue ko 30 posts tak bharta hai (EN aur HI baari-baari). Ye kuch post nahi karta aur isse META_TOKEN nahi milta.
@@ -18,7 +18,7 @@ Intimyra ke Instagram (@intimyra) aur Facebook Page par roz 1 post (Reels zyada,
 ## Reels (cartoon video)
 - Har Reel ka alag genre, kahani aur kirdaar: `reels/episodes.py` (dialogue + awaaz), `reels/scenes/<episode>.js` (animation), `reels/mix.py` (music). Facts sirf us article se jiska link Reel ki JSON mein hai.
 - Banana: `python voice.py <episode> && python mix.py <episode> && ./make.sh <episode> <reel-id> <cover second>` (`reels/` ke andar). Awaaz Kokoro v1.0 multi-lang model se (`KOKORO_DIR`; pip: onnxruntime misaki phonemizer-fork soundfile numpy; apt: espeak-ng ffmpeg; node: playwright). Ye GitHub par apne aap nahi banta.
-- Queue mein daalna: `/usr/bin/python3 fill.py reel ...`, phir `fill.py mix` (2 Reels, phir 1 carousel).
+- Queue mein daalna: `/usr/bin/python3 fill.py reel ...`, phir `fill.py mix` (Ravivar se Guruvar Reel, Shukra aur Shani carousel).
 - Har nayi Reel mein `needs_owner` hota hai: owner video dekh le, phir JSON se wo line hata do. Tab tak uski jagah agli post jaati hai.
 - Files: `social/media/<reel-id>/reel.mp4` + `cover.jpg`. Reels khatam ho jayein to roz carousel jaata hai.
 
@@ -33,3 +33,4 @@ Intimyra ke Instagram (@intimyra) aur Facebook Page par roz 1 post (Reels zyada,
 - Koi nudity, explicit image, sexy hashtags ya clickbait nahi. "Medically reviewed" kabhi nahi likhna.
 - Instagram caption mein link click nahi hota: "link in bio" + Google search line. Facebook caption mein UTM link.
 - Ek file mein `"needs_owner": "<reason>"` ho to woh post skip hoti hai.
+- Har caption mein: hook, article ke 2 points, ek sawaal, save line, link in bio, Google search line, sources, 5 hashtags (Instagram ki limit).

@@ -1,15 +1,16 @@
 name: Intimyra post
 
-# One carousel a day to Instagram + the Facebook Page, from social/queue/ (see post.js).
-# GitHub starts scheduled runs late or skips some, so the job is started twice an hour and only posts
-# between 18:30 and 22:30 IST; a day's post is never sent twice (log + duplicate check).
+# One Reel or carousel a day to Instagram + the Facebook Page, from social/queue/ (see post.js).
+# Goes out at 19:30 IST, on Saturday at 20:30 IST (evening peak in India; change it in "Wait for the best time").
+# GitHub starts scheduled runs late or skips some, so runs start from 17:53 IST and the first one waits for that time;
+# later runs are the backup until 22:30 IST. A day's post is never sent twice (log + duplicate check).
 # OFF until the owner sets repo variable AUTO_POST = on (Settings > Secrets and variables > Actions > Variables).
 # Needs secret META_TOKEN (Intimyra Page access token). Facebook copy: variable FB_COPY = off to stop it.
 
 on:
   schedule:
-    - cron: "23 13-16 * * *"
-    - cron: "53 12-16 * * *"
+    - cron: "23 12-16 * * *"  # 17:53 to 21:53 IST
+    - cron: "53 12-16 * * *"  # 18:23 to 22:23 IST
   workflow_dispatch:
     inputs:
       dry_run:
@@ -30,7 +31,7 @@ jobs:
   post:
     if: vars.AUTO_POST == 'on' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 200
     env:
       META_TOKEN: ${{ secrets.META_TOKEN }}
       META_PAGE_ID: ${{ vars.META_PAGE_ID }}
@@ -43,12 +44,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Inside the posting window?
+      - name: Wait for the best time
         id: win
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
-          M=$(TZ=Asia/Kolkata date +%H%M)
-          if [ "$M" -ge 1830 ] && [ "$M" -le 2230 ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "Outside 18:30-22:30 IST ($M)"; echo "go=no" >> "$GITHUB_OUTPUT"; fi
+          export TZ=Asia/Kolkata
+          stop() { echo "$1"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; }
+          AT=19:30; [ "$(date +%u)" = 6 ] && AT=20:30
+          NOW=$(date +%s); T=$(date -d "today $AT" +%s)
+          [ "$NOW" -ge "$(date -d 'today 17:30' +%s)" ] && [ "$NOW" -le "$(date -d 'today 22:30' +%s)" ] || stop "Outside 17:30-22:30 IST"
+          [ "$(node post.js due)" != none ] || stop "Nothing due, or today's post is already out"
+          if [ "$NOW" -lt "$T" ]; then echo "Waiting until $AT IST"; sleep $((T - NOW)); git pull -q --rebase; fi
+          echo "go=yes" >> "$GITHUB_OUTPUT"
       - name: Post
         if: steps.win.outputs.go == 'yes'
         run: node post.js post "$FILE_IN"
@@ -58,4 +65,4 @@ jobs:
           git config user.name "intimyra-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A social
-          git diff --cached --quiet || { git commit -m "Posted $(TZ=Asia/Kolkata date +%F)"; git push; }
+          git diff --cached --quiet || { git commit -m "Posted $(TZ=Asia/Kolkata date +%F)"; git pull -q --rebase; git push; }
