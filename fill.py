@@ -56,7 +56,7 @@ def get(url):
     for i in range(4):
         try:
             r = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; intimyra-social)"})
-            return urllib.request.urlopen(r, timeout=40).read().decode("utf-8")
+            return urllib.request.urlopen(r, timeout=25).read().decode("utf-8")
         except Exception:
             if i == 3: raise
             time.sleep(5 * (i + 1))
@@ -264,8 +264,8 @@ def verify():
 def check():
     done = set()
     for u in urls():
+        if ("hi" if "/hi/" in u else "en") in done: continue
         a = article(u)
-        if a["lang"] in done: continue
         s = spec_for(a, {}, "_check")
         if s:
             with open("/tmp/_check.json", "w", encoding="utf-8") as o: json.dump(s, o, ensure_ascii=False)
