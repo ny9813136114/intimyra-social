@@ -4,7 +4,7 @@ name: Intimyra post
 # Goes out at 19:30 IST, on Saturday at 20:30 IST (evening peak in India; change it in "Wait for the best time").
 # GitHub starts scheduled runs late or skips some, so runs start from 17:53 IST and the first one waits for that time;
 # later runs are the backup until 22:30 IST. A day's post is never sent twice (log + duplicate check).
-# OFF until the owner sets repo variable AUTO_POST = on (Settings > Secrets and variables > Actions > Variables).
+# ON since 23 Dec 2026 (owner's go-ahead). To stop it, set repo variable AUTO_POST = off (Settings > Secrets and variables > Actions > Variables).
 # Needs secret META_TOKEN (Intimyra Page access token). Facebook copy: variable FB_COPY = off to stop it.
 
 on:
@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   post:
-    if: vars.AUTO_POST == 'on' || github.event_name == 'workflow_dispatch'
+    if: vars.AUTO_POST != 'off' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 200
     env:

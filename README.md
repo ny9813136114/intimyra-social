@@ -26,7 +26,7 @@ Intimyra ke Instagram (@intimyra) aur Facebook Page par roz 1 post (Reels zyada,
 - Secret `META_TOKEN` = Intimyra **Page** access token (Graph API Explorer > extend > `me/accounts` > Intimyra ka `access_token`). Token kabhi file ya chat mein nahi.
 - IDs default `post.js` mein hain (Page 1566804419842189, IG 17841450575248935); chahe to variables `META_PAGE_ID`, `META_IG_ID`.
 - Pehle test: Actions > Intimyra post > Run workflow (dry run ON). Pass ho to dry run OFF karke ek baar chalao.
-- Roz automatic: variable `AUTO_POST` = `on`. Rokna: `off`. Facebook band: `FB_COPY` = `off`.
+- Roz automatic: 23 Dec 2026 se ON (owner ki haan). Rokna ho to variable `AUTO_POST` = `off`. Facebook band: `FB_COPY` = `off`.
 
 ## Content rules
 - Sirf education. Har fact Intimyra ke article se (jo khud NHS/CDC/FDA jaise sources par based hai); har post mein sources + "Education only, not medical advice".
