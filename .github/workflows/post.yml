@@ -1,0 +1,61 @@
+name: Intimyra post
+
+# One carousel a day to Instagram + the Facebook Page, from social/queue/ (see post.js).
+# GitHub starts scheduled runs late or skips some, so the job is started twice an hour and only posts
+# between 18:30 and 22:30 IST; a day's post is never sent twice (log + duplicate check).
+# OFF until the owner sets repo variable AUTO_POST = on (Settings > Secrets and variables > Actions > Variables).
+# Needs secret META_TOKEN (Intimyra Page access token). Facebook copy: variable FB_COPY = off to stop it.
+
+on:
+  schedule:
+    - cron: "23 13-16 * * *"
+    - cron: "53 12-16 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: check token + slides, post nothing"
+        type: boolean
+        default: true
+      file:
+        description: "Queue file name to post now (blank = whatever is due)"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: intimyra-post
+
+jobs:
+  post:
+    if: vars.AUTO_POST == 'on' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      META_TOKEN: ${{ secrets.META_TOKEN }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID }}
+      META_IG_ID: ${{ vars.META_IG_ID }}
+      FB_COPY: ${{ vars.FB_COPY }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      FILE_IN: ${{ inputs.file }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inside the posting window?
+        id: win
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          M=$(TZ=Asia/Kolkata date +%H%M)
+          if [ "$M" -ge 1830 ] && [ "$M" -le 2230 ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "Outside 18:30-22:30 IST ($M)"; echo "go=no" >> "$GITHUB_OUTPUT"; fi
+      - name: Post
+        if: steps.win.outputs.go == 'yes'
+        run: node post.js post "$FILE_IN"
+      - name: Save log
+        if: steps.win.outputs.go == 'yes' && env.DRY_RUN != 'true'
+        run: |
+          git config user.name "intimyra-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A social
+          git diff --cached --quiet || { git commit -m "Posted $(TZ=Asia/Kolkata date +%F)"; git push; }
