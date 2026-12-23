@@ -111,7 +111,7 @@ function due() {
   const f = arg ? path.basename(arg) : due();
   if (!f) return console.log('Nothing due.');
   const spec = JSON.parse(fs.readFileSync(path.join(Q, f), 'utf8'));
-  if (spec.needs_owner) return console.log(`::warning::${f} needs the owner's input (${spec.needs_owner}); skipped.`);
+  if (spec.needs_owner && process.env.DRY_RUN !== 'true') return console.log(`::warning::${f} needs the owner's input (${spec.needs_owner}); skipped.`);
   const dir = `social/media/${spec.id}`;
   const reel = spec.type === 'reel';
   const n = reel ? 0 : fs.readdirSync(dir).filter(x => /^slide-\d+\.png$/.test(x)).length;
