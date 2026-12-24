@@ -1,0 +1,30 @@
+// नॉयर जासूसी: गायब पीरियड का केस
+const df=`<linearGradient id="nr" x2="0" y2="1"><stop offset="0" stop-color="#131A2E"/><stop offset="1" stop-color="#31405F"/></linearGradient><radialGradient id="lp"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".75"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>`;
+const hat=`<path d="M-250 -150 Q0 -210 250 -150 Q240 -110 0 -128 Q-240 -110 -250 -150Z" fill="#5A4632" ${ST}/><path d="M-150 -160 C-150 -300 -60 -320 0 -280 C60 -320 150 -300 150 -160 Q0 -196 -150 -160Z" fill="#6E563D" ${ST}/><path d="M-152 -176 Q0 -212 152 -176 L150 -150 Q0 -188 -150 -150Z" fill="#2A1A10"/>`;
+const LEN={bk:li('M0 170 L0 420',74)+li('M0 170 L0 420',56,'#8A5A34')+`<path d="M-60 250 L-210 640 H210 L60 250Z" fill="#B08A5B" ${ST}/><path d="M-60 250 L0 360 L60 250" fill="#D8B888" ${ST}/>`,body:`<circle r="182" fill="#C9CED6" ${ST}/><circle r="150" fill="#D9F2FF" ${ST}/><path d="M-104 -50 A116 116 0 0 1 -50 -104" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>`+hat,w:120,ay:330,fy:-6,ed:52,er:34,ac:'#B08A5B',ph:.3};
+const CAL={body:box(-160,-190,320,380,28,'#FFF6E6')+rr(-160,-190,320,90,28,'#D7263D',ST)+[-80,80].map(x=>box(x-11,-226,22,66,10,'#C9CED6')).join('')+tx(0,-126,46,'साइकिल','#fff')+[0,1,2,3,4].map(i=>rr(-120+i*52,130,34,28,6,i>1?'#FFD0D8':'#E3DBCB')).join(''),w:160,ay:60,fy:-20,ph:1.1,lash:1};
+const TEN={body:`<path d="M-190 60 C-250 -20 -200 -120 -110 -110 C-90 -200 50 -220 90 -130 C190 -150 250 -40 190 50 C210 130 120 170 60 140 C0 190 -90 180 -110 130 C-160 140 -200 110 -190 60Z" fill="#6E6A8C" ${ST}/><path d="M-20 -250 L-50 -190 H-8 L-34 -130" fill="none" stroke="#FFD23F" stroke-width="18" stroke-linejoin="round"/>`,w:180,ay:60,fy:-20,bw:17};
+const DUM={body:box(-210,-120,90,260,20,'#3B4252')+box(120,-120,90,260,20,'#3B4252')+box(-130,-90,260,200,26,'#8D99AE'),w:205,ay:60,fy:-20,ed:50};
+const WGT={body:box(-170,-150,340,300,46,'#F4A259')+`<path d="M-90 -70 A92 92 0 0 1 90 -70Z" transform="translate(0 -20)" fill="#fff" ${ST}/>`+li('M0 -92 L40 -150',9,'#D7263D'),w:168,ay:60,fy:10,ed:52,er:30};
+const DRO={bk:box(150,120,130,150,16,'#C98B52')+li('M190 120 v-24 h50 v24',10),body:`<path d="M0 -250 C40 -140 170 -60 160 60 C150 170 70 210 0 210 C-70 210 -150 170 -160 60 C-170 -60 -40 -140 0 -250Z" fill="#E5324B" ${ST}/><path d="M-104 20 C-104 -30 -80 -60 -56 -84" fill="none" stroke="#FF9AA8" stroke-width="18" stroke-linecap="round"/>`,w:152,ay:80,fy:0,lash:1};
+const off=(t,l=1)=>{let h=bgf('url(#nr)');h+=box(610,420,360,420,8,'#0B1020');for(let i=0;i<9;i++)h+=rr(616,436+i*46,348,24,3,'#56698F','opacity=".55"');h+=box(90,470,300,360,8,'#8A6A45')+[0,1,2,3].map(i=>box(110+(i%2)*140,496+(i/2|0)*160,110,130,4,'#F4E9D0')+`<circle cx="${165+(i%2)*140}" cy="${500+(i/2|0)*160}" r="9" fill="#D7263D"/>`).join('')+li('M165 500 L305 660 L305 500 L165 660',5,'#D7263D');
+ for(let i=0;i<22;i++){const y=(i*131+t*1500)%1900;h+=li(`M${(i*97)%1300-100} ${y} l-14 60`,3,'#8FA9D6')}
+ h+=rr(-600,1230,2280,1400,0,'#1A1420');if(l)h+=`<ellipse cx="540" cy="840" rx="620" ry="560" fill="url(#lp)"/>`+li('M540 -600 V330',8,'#111')+`<path d="M420 400 Q540 300 660 400Z" fill="#2E7D5B" ${ST}/>`;return h};
+const desk=()=>box(-200,1240,1480,900,14,'#5A3A22')+rr(-200,1240,1480,22,0,'#8A5A34',ST);
+const lineup=(t)=>{let h=bgf('#C9CFDA');for(let i=0;i<12;i++)h+=rr(-600,380+i*80,2280,5,0,'#8D96A8')+tx(60,374+i*80,34,String(190-i*10),'#5B6477');return h+rr(-600,1230,2280,1400,0,'#6A7285')};
+const SUS=[TEN,DUM,WGT],SX=[215,545,875];
+const line=(k)=>(t,u,o)=>[[SX[k]*.55+540*.45,900,1.16],lineup(t)+`<path d="M${SX[k]-60} -600 L${SX[k]-260} 1500 H${SX[k]+260} L${SX[k]+60} -600Z" fill="#FFF6C8" opacity=".45"/>`+SX.map((x,i)=>toon(x,960,i==k?.92:.7,t,i==k?o:0,i==k?(k?'happy':'angry'):'flat',SUS[i],{armL:[-150,170],armR:[150,170],sq:i==k?sqz(u,-.1,.4):0})+g(x,1190,1,box(-110,-34,220,68,8,'#fff')+tx(0,16,44,['टेंशन','एक्सरसाइज़','वज़न'][i]))).join('')];
+start({TD:TD_,defs:df,hi:'#FFD23F',flash:'#fff',lead:{5:.4,6:.2,7:.25,10:.5,12:.4},push:.06,
+ title:{end:TD_.ln[0][1]+.05,r:-2,f:t=>box(-460,-116,920,232,6,'#0B1020')+box(-440,-96,880,192,4,'none','stroke="#FFD23F" stroke-width="6"')+tx(0,-10,84,'पीरियड लेट क्यों है?','#FFD23F')+tx(0,70,58,'जासूस लेंस की जाँच शुरू 🔎','#fff')},
+ SH:[
+ (t,u,o)=>[[540,930,1.02],off(t)+toon(770,900,.95,t,0,'happy',LEN,{lx:-1})+desk()+toon(300,980,1.02,t,o,'sad',CAL,{armL:[-240,-60+Math.sin(t*10)*20],armR:[230,-60-Math.sin(t*10)*20],lx:.8,sweat:1,sq:sqz(t,.1,.4)})],
+ (t,u,o)=>[[540,860,1.25],off(t)+toon(540,820,1.16,t,o,'happy',LEN,{armR:[250,180+Math.sin(t*7)*18]})+desk()+sign(540,1075,'साइकिल: 21 से 35 दिन',u,1.1,'#2E8B3A','#fff',52)],
+ (t,u,o)=>[[540,820,1.5],off(t)+toon(540,820,1.16,t,o,'angry',LEN,{armR:[190,150],tilt:4,r:3})+desk()],
+ (t,u,o)=>[[540,900,1.5],off(t,0)+toon(540,900,1.1,t,o,'shock',CAL,{sweat:1,armL:[-90,70,'',1],armR:[90,70,'',1],ly:.4})],
+ (t,u,o)=>[[540,870,1.15],off(t)+toon(400,840,1.08,t,o,'happy',LEN,{armR:[330,60,g(0,-90,.42,KIT().body,18)],lx:.7,sq:sqz(u,-.1,.4)})+desk()+star(820,560,.8+.05*Math.sin(t*8),'#FFD23F',t*30)+tx(820,592,96,'1')],
+ (t,u,o)=>[[540,900,1.2],off(t)+toon(540,900,1.25,t,o,'happy',KIT(),{armL:[-220,-60],armR:[220,-60],sq:sqz(u,-.2,.5)})+seal(540,520,'नेगेटिव',u,.15,'#2E8B3A',90)],
+ (t,u,o)=>[[540,880,1.12],lineup(t)+toon(540,860,1.15,t,o,'angry',LEN,{armR:[290,60+Math.sin(t*10)*14],armL:[-240,300]})],
+ line(0),line(1),line(2),
+ (t,u,o)=>[[540,900,1.08],off(t)+rays(540,880,14,t*.3,'#FFD23F',.25)+toon(540,900-Math.max(0,1-c01((u+.3)/.3))*-500,1.2,t,o,'happy',DRO,{armL:[-260,-100+Math.sin(t*10)*20],sq:sqz(u,0,.5)})+conf(t,LX.LN[10][0])],
+ (t,u,o)=>[[540,900,1.2],off(t)+toon(330,930,1.02,t,o,'love',CAL,{armR:[190,20],lx:1})+toon(800,930,.9,t,0,'happy',DRO,{lx:-1})],
+ (t,u,o)=>[null,`<g transform="translate(540 985) scale(1.05) translate(-540 -985)">${off(t)}</g>`+toon(200,1130,.68,t,0,'happy',CAL,{lx:.6})+toon(890,1130,.68,t,0,'happy',DRO,{lx:-.6})+toon(545,930,1.02,t,o,'happy',LEN,{armR:[240,200]})+foot(u,2,'#FFD23F','#0B1020')]]});

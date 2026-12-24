@@ -125,6 +125,81 @@ elif name=='chadar':
   thunder(.05,.45);sting(.3,.1);sting(E_(0)+.05,.12);thunder(S_(2)-.15,.4);put(S_(3)-.55,sw(250,1300,.45,.15,1.5));wh(S_(3)-.1);sting(S_(4)-.15,.16);wh(S_(6));sting(E_(6),.12);put(S_(9)-.1,sw(900,300,.2,.1,5))
   put(R-.05,sw(400,2600,.6,.12,1));
   for k,m in enumerate((72,76,79,84,88)):put(R+.3+k*.07,nt(hz(m),.12,4,.8))
+# Newer episodes: M = (bpm, chords (4 bars), melody in 8th notes or 0, drums, chord style, lead octave); X = effects per episode
+Cm=[(60,63,67),(56,60,63),(58,62,65),(55,59,62)];CM=[(60,64,67),(57,60,64),(65,69,72),(67,71,74)];Am=[(57,60,64),(53,57,60),(55,59,62),(52,56,59)]
+M={'jasoos':(92,Cm,[60,0,63,0,67,0,66,65,0,63,0,60,58,0,59,0],'swing','stab',0),
+'bank':(118,Am,[57,57,0,60,0,62,0,63,62,60,57,0,55,0,56,0],'beat','bass',0),
+'debate':(126,Cm,[72,72,0,72,75,0,72,0,70,70,0,70,74,0,70,0],'four','stab',0),
+'hero':(132,[(60,64,67),(58,62,65),(56,60,63),(58,62,65)],[60,0,60,67,0,65,64,0,65,0,67,0,72,0,70,67],'march','stab',12),
+'judwa':(108,Am,[69,0,72,71,69,0,68,69,71,0,74,72,71,0,69,0],'disco','stab',0),
+'shaadi':(116,CM,[72,72,74,76,0,76,77,76,74,74,72,74,76,0,72,0],'dhol','stab',0),
+'school':(112,CM,[67,64,67,72,71,67,0,0,69,65,69,74,72,69,0,0],'swing','pluck',12),
+'time':(120,Am,[57,64,69,72,71,64,60,64,53,60,65,69,67,60,57,60],'four','arp',12),
+'station':(104,CM,[76,0,74,72,0,69,0,72,74,0,76,74,72,0,67,0],'train','pluck',0),
+'race':(140,CM,[60,64,67,72,0,72,71,72,62,65,69,74,0,74,72,74],'four','stab',0),
+'kitchen':(114,[(60,64,69),(62,65,69),(59,62,67),(60,64,67)],[76,0,0,74,72,0,69,0,71,0,0,72,74,0,72,0],'bossa','pluck',0),
+'quiz':(86,[(50,57,62),(50,56,62),(48,55,60),(49,56,61)],0,'pulse','pad',0),
+'serial':(80,[(57,60,64),(56,59,64),(55,58,62),(52,56,59)],[69,0,0,72,71,0,69,0,68,0,0,71,69,0,64,0],'soft','pad',0),
+'gym':(136,Am,[57,0,57,60,57,0,62,60,57,0,57,64,63,62,60,0],'rock','bass',0)}
+def boom(t,a=.4):put(t,sw(90,30,.9,a,4));put(t,lp(r.normal(size=20000),30)*np.exp(-np.arange(20000)/5000)*a*2)
+def ding(t,m=88,a=.12):put(t,nt(hz(m),a,4,.9));put(t+.09,nt(hz(m+5),a,4,.9))
+def buzz(t,d=.5,a=.1):q=A(d);put(t,a*np.sign(np.sin(6.2832*110*q))*np.minimum(1,(d-q)/.05))
+def siren(t,d=1.2,a=.07):q=A(d);put(t,a*np.sin(6.2832*np.cumsum(700+220*np.sin(6.2832*1.7*q))/SR)*np.minimum(1,(d-q)/.1))
+def boing(t,a=.14):put(t,sw(180,620,.28,a,5))
+def claps(t,d=1.4,a=.1):
+  for k in range(int(d*42)):n=700;z=r.normal(size=n);put(t+r.random()*d,(z-lp(z,9))*np.exp(-np.arange(n)/140)*a*(.4+r.random()*.6))
+def riser(t,d=.7,a=.07):put(t-d,sw(200,1500,d,a,.2)[::1]*np.linspace(0,1,len(A(d))))
+def slide(t,a=.12):put(t,sw(1500,240,.5,a,2))
+def pop(t,a=.14):put(t,sw(500,1100,.07,a,18))
+def fan(t,a=.12):
+  for k,m in enumerate((60,64,67,72)):put(t+k*.1,nt(hz(m+12),a,3.5,.8,(1,.6,.4,.2)))
+def dhum(t):
+  for k in range(3):boom(t+k*.26,.24);put(t+k*.26,sum(nt(hz(m),.06,2.5,1) for m in(52,58,64,70)))
+def train(t,d=2,a=.1):
+  for k in range(int(d/.13)):put(t+k*.13,lp(r.normal(size=1500),4)*np.exp(-np.arange(1500)/350)*a*(1.3 if k%4==0 else .7))
+def puff(t):put(t,lp(r.normal(size=9000),6)*np.hanning(9000)*.14)
+X={'jasoos':lambda:(sting(0,.1),pop(S_(2)-.1),thud(E_(3)+.02,.2),wh(S_(4)),ding(S_(5)-.4),boom(S_(6)-.15,.25),[thud(S_(i)-.12,.3) for i in(7,8,9)],riser(S_(10)-.05,.5),fan(S_(10)-.08,.08),boing(S_(11)),wh(S_(12))),
+'bank':lambda:(thud(0),wh(S_(1)),wh(S_(2)),slide(S_(3)-.4),siren(E_(3)+.02,.9),wh(S_(4)),boing(E_(5)-.1),pop(S_(6)),ding(S_(7),80,.07),boom(S_(8)-.5,.4),fan(S_(8)-.35,.09),slide(S_(9)),wh(S_(10))),
+'debate':lambda:(sting(0,.12),wh(S_(1)),buzz(S_(2)-.05,.16,.06),boing(E_(3)),fan(S_(4)-.4,.09),wh(S_(5)),wh(S_(7)-.55,.3,.6),slide(S_(7)-.55),siren(S_(7)-.05,.9,.05),sting(S_(7),.14),buzz(E_(8),.3,.07),ding(S_(9)-.3),wh(S_(10))),
+'hero':lambda:(boom(0,.4),wh(S_(1)),riser(S_(2)-.1,.5,.09),boom(S_(2)-.12,.35),fan(S_(2)-.1,.1),boing(S_(3)),put(E_(4)-.25,sw(400,1700,.35,.12,3)),puff(S_(5)-.3),puff(S_(5)+.5),wh(S_(6)),ding(S_(7)),slide(E_(8)-.2),pop(S_(9)),wh(S_(10))),
+'judwa':lambda:(boom(.05,.25),wh(.2),boom(S_(1)-.15,.25),wh(S_(1)),boing(S_(2)-.2),dhum(S_(3)-.45),ding(S_(4)-.15),slide(S_(5)-.1),pop(S_(6)-.05),wh(S_(7)),ding(S_(8)-.1),fan(S_(9)-.4,.11),wh(S_(10))),
+'shaadi':lambda:(claps(0,.6,.05),put(E_(0)+.02,sw(1300,200,.4,.2,3)),dhum(S_(1)-.5),wh(S_(2)),boing(E_(3)-.1),buzz(S_(4)-.12,.2,.07),wh(S_(5)),ding(S_(6)-.1),claps(E_(6)-.2,.6,.06),pop(S_(7)-.1),slide(S_(8)-.3),wh(S_(9))),
+'school':lambda:([put(k*.09,nt(1700,.1,9,.2)) for k in range(4)],wh(S_(1)),ding(S_(2)-.15),wh(S_(3)),buzz(S_(4)-.15,.18,.06),wh(S_(5)),pop(S_(6)-.1),boom(S_(7)-.25,.25),thud(S_(8)-.1),wh(S_(9)),ding(S_(10)-.1),wh(S_(11))),
+'time':lambda:(pop(.05),siren(S_(1)-.55,.45,.05),boom(S_(1)-.12,.4),riser(S_(1)-.1,.45,.09),put(S_(2),sw(900,1200,.1,.07,8)),boing(S_(3)-.25),buzz(S_(5)-.12,.18,.07),wh(S_(6)),thud(S_(7)-.1),put(S_(8)-.2,sw(1200,900,.15,.08,8)),slide(S_(9)-.1),riser(E_(9)+.55,.5,.07),wh(S_(10))),
+'station':lambda:([put(.02+k*.17,nt(hz(m),.14,3,.8)) for k,m in enumerate((76,72,79))],wh(S_(1)),put(S_(2)-.2,nt(2300,.1,5,.35)),wh(S_(3)),pop(S_(4)-.1),ding(S_(5)-.2),boing(S_(6)-.1),ding(S_(7)-.2),put(S_(8)-.85,sum(nt(f,.09,1.2,.8) for f in(520,655,780))),train(S_(8)-.8,2.2),slide(S_(9)-.3),wh(S_(10))),
+'race':lambda:(put(.0,lp(r.normal(size=5000),3)*np.exp(-np.arange(5000)/700)*.5),claps(.1,1.5,.05),wh(S_(1)),wh(S_(2)),wh(S_(3)),fan(S_(4)-.3,.1),boom(S_(5)-.2,.3),claps(S_(5),1.4,.07),wh(S_(6)),ding(S_(7)-.3),thud(S_(8)-.1),[put(E_(8)+.03+k*.09,nt(1500,.07,20,.07)) for k in range(4)],ding(S_(9)-.2,90),wh(S_(10))),
+'kitchen':lambda:(ding(.03),[put(S_(1)-.1+k*.1,nt(2600+k*200,.05,14,.15)) for k in range(3)],pop(S_(2)-.1),wh(S_(3)),ding(S_(4)-.1),puff(S_(5)-.45),puff(S_(5)),put(S_(5)-.4,sum(sw(f,f*1.12,.6,.05,.4) for f in(1500,1512))),boing(S_(6)-.2),pop(S_(7)-.2),wh(S_(8)),buzz(S_(9)-.12,.16,.06),wh(S_(10))),
+'quiz':lambda:(boom(.05,.35),riser(.55,.5),pop(S_(1)),boom(S_(2)-.65,.4),buzz(S_(2)-.35,.35,.09),boing(S_(3)),claps(E_(4)-.4,1.1,.07),riser(S_(5)-.02,.35),pop(S_(6)),boom(S_(7)-.5,.35),buzz(S_(7)-.35,.3,.08),ding(S_(7)+.6),slide(S_(8)-.35),siren(S_(9)-.1,.8,.04),fan(S_(10)-.5,.08)),
+'serial':lambda:(dhum(.0),dhum(E_(0)+.06),wh(S_(2)),fan(S_(3)-.55,.1),ding(S_(4)-.1),dhum(S_(5)-.32),dhum(E_(5)-.05),pop(S_(6)-.1),wh(S_(7)),buzz(S_(8)+.6,.16,.05),boing(S_(9)-.2),claps(E_(9)-.2,.8,.05),wh(S_(10))),
+'gym':lambda:(put(.02,nt(2300,.12,5,.35)),put(.18,nt(2300,.12,5,.35)),wh(S_(1)),pop(S_(2)-.1),puff(S_(3)-.3),put(S_(4)-.12,nt(2300,.12,5,.35)),boom(S_(5)-.3,.3),thud(S_(6)-.1),slide(E_(6)-.3),puff(S_(7)-.2),ding(S_(8)-.1),riser(S_(9)-.1,.6,.08),fan(S_(9)-.08,.1),claps(S_(9),1.4,.06),wh(S_(10)))}
+if name in M:
+  bpm,ch,me,dr,st,oc=M[name];b=60/bpm
+  for j in range(int(T/b)+1):
+    t0=j*b;c=ch[(j//4)%4];o=j%2
+    if dr in('four','disco'):kick(t0);[hat(t0+b/2,.16)];clap(t0,.28) if o else 0;hat(t0+b*.25,.06);hat(t0+b*.75,.06)
+    elif dr=='beat':kick(t0,.8 if not o else 0);kick(t0+b*.75,.5 if j%4==1 else 0);clap(t0,.3) if o else 0;[hat(t0+q*b,.09) for q in(0,.25,.5,.75)]
+    elif dr=='march':kick(t0,.8);[clap(t0+q*b,.13) for q in((0,.5,.75) if o else (0,.5))]
+    elif dr=='dhol':
+      for q,a in((0,.8),(.5,.35),(.75,.55)):kick(t0+q*b,a);pm(t0+q*b,sw(260,180,.09,a*.3,22))
+      clap(t0+b*.5,.2);hat(t0,.1)
+    elif dr=='swing':kick(t0,.45);hat(t0,.08);hat(t0+b*.66,.11);clap(t0,.12) if o else 0
+    elif dr=='train':[hat(t0+q*b,.16 if q in(0,.5) else .07) for q in(0,.25,.5,.75)];kick(t0,.4);clap(t0,.1) if o else 0
+    elif dr=='bossa':kick(t0,.5);kick(t0+b*.75,.3);hat(t0,.07);hat(t0+b/2,.1);pm(t0+(b*.5 if o else 0),sw(1900,1700,.03,.12,60))
+    elif dr=='pulse':kick(t0,.6);kick(t0+b*.3,.35)
+    elif dr=='rock':kick(t0,.8);kick(t0+b/2,.4 if o else .7);clap(t0,.4) if o else 0;hat(t0,.12);hat(t0+b/2,.12)
+    elif dr=='soft' and j%4==0:kick(t0,.4)
+    if st=='stab' and j%4 in(0,1,3):[pm(t0+(b*.5 if j%4==1 else 0),nt(hz(m),.24,6,.4,(1,.7,.5,.3))) for m in c]
+    elif st=='pluck' and o:[pm(t0+k*.02,nt(hz(m),.22,6,.5,(1,.4,.2))) for k,m in enumerate(c)]
+    elif st=='pad' and j%4==0:[pm(t0,nt(hz(m),.26,.7,b*4.2,(1,.5,.35,.2))*np.minimum(1,A(b*4.2)/.15)) for m in c]
+    elif st=='arp':[pm(t0+k*b/4,nt(hz(c[k%3]+12),.14,9,.25,(1,.5,.5,.3))) for k in range(4)]
+    pm(t0,nt(hz(c[0]-24),.6,5,.5,(1,.6,.4,.3)))
+    if st=='bass':pm(t0+b/2,nt(hz(c[0]-24+(3 if o else 0)),.55,6,.35,(1,.8,.6,.4)))
+    if me:
+      for q in(0,1):
+        m=me[(j*2+q)%16]
+        if m:pm(t0+q*b/2,nt(hz(m+oc),.26,4,.5,(1,.35,.2)))
+  if dr=='rock' or st=='bass':mu=np.tanh(mu*1.6)
+  X[name]()
 mu=mu[:N];du=lp(np.pad(np.repeat(env,h),(0,max(0,N-len(env)*h)))[:N],4800);g=np.ones(N)
 def mute(a,z):g[max(0,int(a*SR)):int(z*SR)]=.0
 if name=='crime':mute(S_(9)-.35,S_(9));mute(E_(9),E_(9)+.25)
@@ -133,5 +208,7 @@ if name=='court':mute(S_(7)-.75,S_(7)-.65);mute(E_(3)-.05,E_(4)+.1)
 if name=='darzi':mute(E_(8),S_(9)+.1)
 if name=='chadar':mute(S_(3)-.6,S_(3)+.4)
 if name=='cricket':mute(S_(6)-.62,S_(6)+.2);mute(S_(8)-.2,S_(8)+.2)
+Q={'jasoos':[(E_(2),E_(3)+.15)],'bank':[(E_(3),S_(4))],'debate':[(E_(6),S_(7)-.5),(E_(5),S_(6))],'judwa':[(S_(5)-.1,E_(5))],'shaadi':[(E_(0),S_(1)-.5)],'time':[(E_(6),S_(7))],'kitchen':[(S_(6)-.25,E_(6)+.2)],'quiz':[(E_(1),S_(2)-.6),(E_(6),S_(7)-.5)],'serial':[(S_(5)-.35,E_(5)+.6)],'race':[],'station':[(S_(9)-.4,S_(9))]} if name in M else {}
+for a_,z_ in Q.get(name,[]):mute(a_,z_)
 g=lp(g,900);mu=mu/np.percentile(abs(mu),99.7)*.15*g*(1-.5*np.clip(du*1.4,0,1))*np.minimum(1,(N-np.arange(N))/SR/1.2)
 o=v*1.08+np.clip(mu,-.25,.25)+fx[:N];sf.write(f'build/{name}/mix.wav',o/max(1,abs(o).max()/.95),SR);print(name,round(T,1),'s')
