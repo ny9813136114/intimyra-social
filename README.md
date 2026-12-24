@@ -37,4 +37,4 @@ Intimyra ke Instagram (@intimyra) aur Facebook Page par roz 1 post (Reels zyada,
 - Har caption mein: hook, article ke 2 points, ek sawaal, save line, link in bio, Google search line, sources, 5 hashtags (Instagram ki limit).
 
 ## YouTube Shorts
-`python3 youtube.py` Reels ke title, description aur tags banata hai (`social/youtube/plan.json`). Video: bina button wali Reel par `CTA=cta-youtube reels/cta.sh`. Upload vidIQ se, sirf Intimyra ke apne channel par, owner ki haan ke baad.
+`python3 youtube.py` Reels ke title, description aur tags banata hai (`social/youtube/plan.json`). Video: bina button wali Reel par `CTA=cta-youtube reels/cta.sh`. Upload aur schedule YouTube Studio mein, sirf Intimyra ke apne channel par. Files branch `youtube-shorts` mein.
