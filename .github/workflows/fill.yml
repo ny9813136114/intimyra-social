@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: intimyra-post
+  group: ${{ github.event_name == 'push' && 'intimyra-check' || 'intimyra-post' }}  # a push only tests, so it must never hold up a post
 
 jobs:
   fill:
