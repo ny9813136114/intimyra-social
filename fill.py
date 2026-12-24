@@ -171,10 +171,9 @@ def reel(rid, url, day, title, *words):
     if any(s["id"] == rid for s in [*specs(Q).values(), *specs(PUB).values()]): raise SystemExit(f"{rid} is already queued or posted")
     points = [next(p for p, _ in a["points"] if w in p) for w in words] or [t for t, _ in pick(a["points"]) or []][:2] or re.findall(r"[^।.?!]+[।.?!]", a["lead"])[:2]
     base = spec_for({**a, "points": [(t.strip(), []) for t in (points * 3)[:3]]}, {a["slug"]: title}, rid)
-    ai = "🎬 कार्टून और आवाज़ें AI से बनी हैं।" if hi else "🎬 Cartoon and voices made with AI."
     spec = {"id": rid, "type": "reel", "lang": a["lang"], "article": url, "needs_owner": "watch the video once with sound, then delete this line",
-            "caption": base["caption"].replace("\n\n#", f"\n{ai}\n\n#"),
-            "fb_caption": base["fb_caption"].replace(f"&utm_campaign={a['slug']}", f"&utm_campaign={a['slug']}&utm_content=reel") + "\n" + ai}
+            "caption": base["caption"],
+            "fb_caption": base["fb_caption"].replace(f"&utm_campaign={a['slug']}", f"&utm_campaign={a['slug']}&utm_content=reel")}
     d, move = dt.date.fromisoformat(day), []
     while (f := next((x for x in specs(Q) if x.startswith(str(d))), None)): move.append(f); d += dt.timedelta(days=1)
     for f in reversed(move): os.rename(f"{Q}/{f}", f"{Q}/{dt.date.fromisoformat(f[:10]) + dt.timedelta(days=1)}{f[10:]}")
