@@ -125,6 +125,12 @@ function due() {
     const ig = await graph('GET', `/${IG}`, { fields: 'username' });
     const pg = await graph('GET', `/${PAGE}`, { fields: 'name' });
     console.log(`Token OK: Instagram @${ig.username}, Facebook Page "${pg.name}"`);
+    try { // the captions say "link in bio", so the bio must have the link
+      const b = await graph('GET', `/${IG}`, { fields: 'website,followers_count,media_count' });
+      console.log(`${b.website ? '' : '::warning::'}Bio link: ${b.website || 'NONE'} | followers ${b.followers_count} | posts ${b.media_count}`);
+    } catch (e) { console.log(`Bio link not readable: ${e.message.slice(0, 120)}`); }
+    try { const { data } = await graph('GET', '/debug_token', { input_token: token }); console.log(`Token scopes: ${(data.scopes || []).join(' ')} | valid ${data.is_valid} | expires ${data.expires_at ? new Date(data.expires_at * 1000).toISOString() : 'never'}`); }
+    catch (e) { console.log(`Token scopes not readable: ${e.message.slice(0, 120)}`); }
     for (const u of urls) {
       const r = await fetch(u, { method: 'HEAD' });
       console.log(`${r.ok ? 'OK     ' : 'MISSING'} ${u}`);
