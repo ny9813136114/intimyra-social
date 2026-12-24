@@ -17,6 +17,7 @@ Intimyra ke Instagram (@intimyra) aur Facebook Page par roz 1 post (Reels zyada,
 
 ## Reels (cartoon video)
 - Har Reel ka alag genre, kahani aur kirdaar: `reels/episodes.py` (dialogue + awaaz), `reels/scenes/<episode>.js` (animation), `reels/mix.py` (music). Facts sirf us article se jiska link Reel ki JSON mein hai.
+- Aakhri 3 second mein "Follow @intimyra" + "बायो में लिंक" ke button `reels/cta.sh` lagata hai (`make.sh` khud chalata hai). Isliye Instagram bio mein intimyra.com ka link hona zaroori hai; dry run batata hai ki link hai ya nahi.
 - Banana: `python voice.py <episode> && python mix.py <episode> && ./make.sh <episode> <reel-id> <cover second>` (`reels/` ke andar). Awaaz Kokoro v1.0 multi-lang model se (`KOKORO_DIR`; pip: onnxruntime misaki phonemizer-fork soundfile numpy; apt: espeak-ng ffmpeg; node: playwright). Ye GitHub par apne aap nahi banta.
 - Queue mein daalna: `/usr/bin/python3 fill.py reel ...`, phir `fill.py mix` (Ravivar se Guruvar Reel, Shukra aur Shani carousel).
 - Har nayi Reel mein `needs_owner` hota hai: owner video dekh le, phir JSON se wo line hata do. Tab tak uski jagah agli post jaati hai.

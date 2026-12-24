@@ -49,7 +49,8 @@ TOPICS = [
 # asks people to write private details or to tag friends (Meta shows such posts to fewer people).
 ASK = {"hi": ["💬 इनमें से कौन सी बात आपको पहले नहीं पता थी: पहली या दूसरी?", "💬 आपने इस बारे में सबसे अजीब बात क्या सुनी है? कमेंट में लिखिए।", "💬 अगली पोस्ट किस टॉपिक पर चाहिए? कमेंट में बताइए।"],
        "en": ["💬 Which one was new to you: the first or the second?", "💬 What's the strangest thing you've heard about this? Tell us in the comments.", "💬 Which topic should we cover next? Tell us in the comments."]}
-SAVE = {"hi": "📌 Save कर लीजिए, ज़रूरत पड़ने पर काम आएगा।", "en": "📌 Save this so it's there when you need it."}
+SAVE = {"hi": "📌 Save कर लीजिए, ज़रूरत पड़ने पर काम आएगा।\n➕ ऐसी जानकारी रोज़ पाने के लिए @intimyra को Follow करें।", "en": "📌 Save this so it's there when you need it.\n➕ Follow @intimyra for one clear answer every day."}
+FOLLOW_FB = {"hi": "➕ ऐसी जानकारी रोज़ पाने के लिए Intimyra Page को Follow करें।", "en": "➕ Follow the Intimyra Page for one clear answer every day."}
 
 
 def get(url):
@@ -134,9 +135,9 @@ def spec_for(a, covers, post_id):
             else "Education only, not medical advice. If you're worried, talk to a doctor.")
     link = f"{a['url']}?utm_source=facebook&utm_medium=social&utm_campaign={slug}"
     ask = ASK[a["lang"]][sum(map(ord, slug)) % 3] + "\n" + SAVE[a["lang"]]
-    ig = [intro, ask, ("🔗 पूरी गाइड + फ़्री टूल: link in bio" if hi else "🔗 Full guide + free tools: link in bio") + f"\n🔍 Google: intimyra {topic}",
+    ig = [intro, ask, ("🔗 पूरी गाइड + फ़्री टूल: प्रोफ़ाइल खोलें, bio के लिंक पर जाएँ (link in bio)" if hi else "🔗 Full guide + free tools: open our profile, link in bio") + f"\n🔍 Google: intimyra {topic}",
           srcs, note, " ".join((tags + (" #hindihealth #healthtipsinhindi" if hi else " #healtheducation #sexeducation")).split()[:5])]  # Instagram allows 5 hashtags
-    fb = [intro, ("पूरी गाइड: " if hi else "Full guide: ") + link, ask.split("\n")[0], srcs, note, " ".join(tags.split()[:3])]
+    fb = [intro, ("पूरी गाइड: " if hi else "Full guide: ") + link, ask.split("\n")[0] + "\n" + FOLLOW_FB[a["lang"]], srcs, note, " ".join(tags.split()[:3])]
     spec = {"id": post_id, "type": "carousel", "lang": a["lang"], "article": a["url"],
             "caption": "\n\n".join(ig), "fb_caption": "\n\n".join(fb), "slides": slides}
     if len(spec["caption"]) > 2200: raise SystemExit(f"{slug}: caption too long")
